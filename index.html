@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Recipe Card</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        background: #f9f9f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+    .card {
+        background: #fff;
+        width: 350px;
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        overflow: hidden;
+        transition: transform 0.3s ease-in-out;
+    }
+    .card:hover {
+        transform: scale(1.03);
+    }
+    .card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+    .content {
+        padding: 20px;
+    }
+    h2 {
+        margin: 0 0 10px;
+        color: #333;
+    }
+    p {
+        color: #666;
+        font-size: 14px;
+    }
+    .prep-info {
+        font-size: 14px;
+        color: #444;
+        margin-bottom: 15px;
+    }
+    button {
+        background: #ff5722;
+        color: #fff;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        margin: 8px 0;
+        transition: background 0.3s;
+    }
+    button:hover {
+        background: #22b2ab;
+    }
+    ul {
+        padding-left: 20px;
+        display: none;
+    }
+    .progress-container {
+        background: #ddd;
+        border-radius: 6px;
+        overflow: hidden;
+        height: 10px;
+        margin-top: 15px;
+    }
+    .progress-bar {
+        background: #01940d;
+        width: 0%;
+        height: 100%;
+        transition: width 0.5s ease-in-out;
+    }
+    .timer {
+        font-weight: bold;
+        margin-top: 10px;
+        color: #333;
+    }
+    @media (max-width: 480px) {
+        .card {
+            width: 90%;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="card">
+    <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836" alt="Pasta">
+    <div class="content">
+        <h2>Delicious Pasta</h2>
+        <p class="prep-info">Prep Time: 15 mins | Serving Size: 2</p>
+        
+        <button onclick="toggleSection('ingredients')">Show Ingredients</button>
+        <ul id="ingredients">
+            <li>Pasta - 200g</li>
+            <li>Garlic - 2 cloves</li>
+            <li>Cream - 100ml</li>
+            <li>Olive Oil - 2 tbsp</li>
+        </ul>
+
+        <button onclick="toggleSection('steps')">Show Steps</button>
+        <ul id="steps">
+            <li>Boil pasta</li>
+            <li>Cook garlic in olive oil</li>
+            <li>Mix with cream and pasta</li>
+            <li>Serve hot</li>
+        </ul>
+
+        <button onclick="startCooking()">Start Cooking</button>
+        <div class="timer" id="timer">Time Remaining: 15:00</div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <button onclick="window.print()">Print Recipe</button>
+    </div>
+</div>
+
+<script>
+    function toggleSection(id) {
+        const section = document.getElementById(id);
+        section.style.display = (section.style.display === "block") ? "none" : "block";
+    }
+
+    let stepIndex = 0;
+    let steps = [];
+    let timerInterval;
+
+    function startCooking() {
+        steps = document.querySelectorAll('#steps li');
+        stepIndex = 0;
+        highlightStep();
+        startTimer(15); // 15 minutes timer
+    }
+
+    function highlightStep() {
+        steps.forEach((step, i) => {
+            step.style.fontWeight = (i === stepIndex) ? 'bold' : 'normal';
+            step.style.color = (i === stepIndex) ? '#ff5722' : '#333';
+        });
+        updateProgress();
+        if (stepIndex < steps.length - 1) {
+            setTimeout(() => {
+                stepIndex++;
+                highlightStep();
+            }, 3000); // 3 seconds per step for demo
+        }
+    }
+
+    function updateProgress() {
+        const progress = ((stepIndex + 1) / steps.length) * 100;
+        document.getElementById('progress-bar').style.width = progress + '%';
+    }
+
+    function startTimer(minutes) {
+        clearInterval(timerInterval);
+        let time = minutes * 60;
+        timerInterval = setInterval(() => {
+            const mins = Math.floor(time / 60);
+            const secs = time % 60;
+            document.getElementById('timer').textContent = `Time Remaining: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (time > 0) {
+                time--;
+            } else {
+                clearInterval(timerInterval);
+                alert("Cooking complete!");
+            }
+        }, 1000);
+    }
+</script>
+
+</body>
+</html>
